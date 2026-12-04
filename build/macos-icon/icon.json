@@ -1,0 +1,13 @@
+{
+  "fill": { "solid": "srgb:0.00784,0.12549,0.06667,1.00000" },
+  "groups": [{
+    "layers": [{
+      "image-name": "artwork.png",
+      "name": "Hyrule Tracker artwork",
+      "position": { "scale": 1.82, "translation-in-points": [0, 0] },
+      "glass": false
+    }],
+    "specular": false
+  }],
+  "supported-platforms": { "squares": ["macOS"] }
+}

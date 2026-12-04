@@ -26,5 +26,17 @@ if [ -z "$(ls src/renderer/public/images/items 2>/dev/null)" ]; then
 fi
 
 npm run build
-CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac dir --arm64 -c.mac.identity=null -c.mac.icon=build/icon.png --publish never
+# Use a native icon on macOS 26+ so the system does not add a light backing.
+# Command Line Tools or older Xcode builds can still use the original PNG.
+icon=build/icon.png
+sdk_major=$(xcrun --sdk macosx --show-sdk-version 2>/dev/null | cut -d. -f1)
+if [ "${sdk_major:-0}" -ge 26 ] && xcrun --find actool >/dev/null 2>&1; then
+  icon_dir=$(mktemp -d "${TMPDIR:-/tmp}/hyrule-tracker-icon.XXXXXX")
+  trap 'rm -rf "$icon_dir"' EXIT
+  icon="$icon_dir/Icon.icon"
+  mkdir -p "$icon/Assets"
+  cp build/macos-icon/icon.json "$icon/icon.json"
+  cp build/icon.png "$icon/Assets/artwork.png"
+fi
+CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac dir --arm64 -c.mac.identity=null "-c.mac.icon=$icon" --publish never
 codesign --force --deep -s - "release/mac-arm64/Hyrule Tracker.app"
